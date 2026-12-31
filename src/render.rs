@@ -223,8 +223,8 @@ impl ServerContext {
                 name: server.egg.name.to_string(),
             },
             nest: Named {
-                uuid: server.nest.uuid,
-                name: server.nest.name.to_string(),
+                uuid: server.egg.nest.uuid,
+                name: server.egg.nest.name.to_string(),
             },
             node: Named {
                 uuid: node.uuid,
