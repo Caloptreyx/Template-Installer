@@ -8,7 +8,13 @@ use rand::RngExt;
 use serde::Serialize;
 use shared::{
     State,
-    models::{server::Server, server_allocation::ServerAllocation, server_variable::ServerVariable},
+    models::{
+        ByUuid,
+        nest::Nest,
+        server::Server,
+        server_allocation::ServerAllocation,
+        server_variable::ServerVariable,
+    },
 };
 use std::{collections::BTreeMap, fmt::Write, sync::LazyLock};
 use uuid::Uuid;
@@ -178,6 +184,7 @@ pub struct ServerContext {
 impl ServerContext {
     pub async fn load(state: &State, server: &Server) -> Result<Self, anyhow::Error> {
         let node = server.node.fetch_cached(&state.database).await?;
+        let nest = Nest::by_uuid_cached(&state.database, server.egg.nest.uuid).await?;
         let allocations: Vec<AllocationContext> =
             ServerAllocation::all_by_server_uuid(&state.database, server.uuid)
                 .await?
@@ -223,8 +230,8 @@ impl ServerContext {
                 name: server.egg.name.to_string(),
             },
             nest: Named {
-                uuid: server.nest.uuid,
-                name: server.nest.name.to_string(),
+                uuid: nest.uuid,
+                name: nest.name.to_string(),
             },
             node: Named {
                 uuid: node.uuid,
